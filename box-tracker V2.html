@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#4285f4">
+    <title>박스 사용 추적</title>
+    <link rel="manifest" href="data:application/json;base64,ewogICJuYW1lIjogIuuwleyKpCDsgqzsmqkg7LaU7KCBIiwKICAic2hvcnRfbmFtZSI6ICLrsZXsiqQg7LaU7KCBIiwKICAic3RhcnRfdXJsIjogIi8iLAogICJkaXNwbGF5IjogInN0YW5kYWxvbmUiLAogICJiYWNrZ3JvdW5kX2NvbG9yIjogIiNmZmZmZmYiLAogICJ0aGVtZV9jb2xvciI6ICIjNDI4NWY0IiwKICAiaWNvbnMiOiBbCiAgICB7CiAgICAgICJzcmMiOiAiZGF0YTppbWFnZS9zdmcreG1sLCUzQ3N2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPScxOTInIGhlaWdodD0nMTkyJyUzRSUzQ3JlY3Qgd2lkdGg9JzE5MicgaGVpZ2h0PScxOTInIGZpbGw9JyU0Mjg1ZjQnLyUzRSUzQ3RleHQgeD0nNTAlMjUnIHk9JzUwJTI1JyBmb250LXNpemU9JzgwJyBmaWxsPSd3aGl0ZScgdGV4dC1hbmNob3I9J21pZGRsZScgZG9taW5hbnQtYmFzZWxpbmU9J21pZGRsZSclM0XrsZUlM0MvdGV4dCUzRSUzQy9zdmclM0UiLAogICAgICAic2l6ZXMiOiAiMTkyeDE5MiIsCiAgICAgICJ0eXBlIjogImltYWdlL3N2Zyt4bWwiCiAgICB9CiAgXQp9">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .tab {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            background: #f0f0f0;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .tab.active {
+            background: #4285f4;
+            color: white;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        #scanner {
+            width: 100%;
+            height: 300px;
+            background: #000;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        #video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .scanner-overlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 250px;
+            height: 250px;
+            border: 3px solid #4285f4;
+            border-radius: 10px;
+            box-shadow: 0 0 0 9999px rgba(0,0,0,0.5);
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: #4285f4;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #357ae8;
+        }
+        
+        .btn-danger {
+            background: #ea4335;
+            color: white;
+            margin-top: 10px;
+        }
+        
+        .input-group {
+            margin-bottom: 15px;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .input-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+        
+        .status {
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            text-align: center;
+            font-weight: bold;
+        }
+        
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .stats-grid {
+            display: grid;
+            gap: 15px;
+        }
+        
+        .stat-card {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .stat-label {
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #4285f4;
+        }
+        
+        .record-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .record-item {
+            padding: 12px;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .record-item:last-child {
+            border-bottom: none;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📦 박스 사용 추적</h1>
+            <p>바코드를 스캔하여 사용 기록을 남기세요</p>
+        </div>
+        
+        <div class="card">
+            <div class="tabs">
+                <button class="tab active" onclick="switchTab('scan')">스캔</button>
+                <button class="tab" onclick="switchTab('stats')">통계</button>
+                <button class="tab" onclick="switchTab('settings')">설정</button>
+            </div>
+            
+            <!-- 스캔 탭 -->
+            <div id="scan-tab" class="tab-content active">
+                <div id="status" class="status hidden"></div>
+                
+                <div id="scanner">
+                    <video id="video" playsinline></video>
+                    <div class="scanner-overlay"></div>
+                </div>
+                
+                <button id="startBtn" class="btn btn-primary" onclick="startScanner()">카메라 시작</button>
+                <button id="stopBtn" class="btn btn-danger hidden" onclick="stopScanner()">스캔 중지</button>
+                
+                <div class="input-group" style="margin-top: 20px;">
+                    <label>수동 입력 (선택)</label>
+                    <input type="text" id="manualInput" placeholder="바코드 번호 입력">
+                    <button class="btn btn-primary" style="margin-top: 10px;" onclick="manualSubmit()">등록</button>
+                </div>
+            </div>
+            
+            <!-- 통계 탭 -->
+            <div id="stats-tab" class="tab-content">
+                <div class="loading" id="statsLoading">통계를 불러오는 중...</div>
+                <div id="statsContent" class="hidden">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div>
+                                <div class="stat-label">전체 스캔 횟수</div>
+                                <div class="stat-value" id="totalScans">0</div>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div>
+                                <div class="stat-label">고유 박스 수</div>
+                                <div class="stat-value" id="uniqueBoxes">0</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <h3 style="margin: 20px 0 10px;">박스별 사용 횟수</h3>
+                    <div class="record-list" id="boxStats"></div>
+                    
+                    <button class="btn btn-primary" style="margin-top: 20px;" onclick="loadStats()">새로고침</button>
+                </div>
+            </div>
+            
+            <!-- 설정 탭 -->
+            <div id="settings-tab" class="tab-content">
+                <div class="input-group">
+                    <label>Google Apps Script URL</label>
+                    <input type="text" id="apiUrl" placeholder="https://script.google.com/...">
+                </div>
+                <button class="btn btn-primary" onclick="saveSettings()">저장</button>
+                <p style="margin-top: 15px; color: #666; font-size: 14px;">
+                    ⚠️ Apps Script에서 배포한 웹 앱 URL을 입력하세요.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/@zxing/library@0.19.1/umd/index.min.js"></script>
+    <script>
+        let codeReader = null;
+        let isScanning = false;
+        let API_URL = localStorage.getItem('apiUrl') || '';
+        let ZXing = window.ZXing || window.ZXing;
+        
+        // 페이지 로드 시 URL 복원
+        if (API_URL) {
+            document.getElementById('apiUrl').value = API_URL;
+        }
+        
+        // 탭 전환
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(tabName + '-tab').classList.add('active');
+            
+            if (tabName === 'stats') {
+                loadStats();
+            }
+        }
+        
+        // 설정 저장
+        function saveSettings() {
+            const url = document.getElementById('apiUrl').value.trim();
+            if (!url) {
+                showStatus('URL을 입력하세요', 'error');
+                return;
+            }
+            localStorage.setItem('apiUrl', url);
+            API_URL = url;
+            showStatus('설정이 저장되었습니다', 'success');
+        }
+        
+        // 스캐너 시작
+        async function startScanner() {
+            if (!API_URL) {
+                showStatus('설정 탭에서 먼저 API URL을 입력하세요', 'error');
+                return;
+            }
+            
+            if (typeof ZXing === 'undefined') {
+                showStatus('라이브러리 로딩 중... 잠시 후 다시 시도하세요', 'error');
+                return;
+            }
+            
+            try {
+                const hints = new Map();
+                const formats = [
+                    ZXing.BarcodeFormat.QR_CODE,
+                    ZXing.BarcodeFormat.EAN_13,
+                    ZXing.BarcodeFormat.EAN_8,
+                    ZXing.BarcodeFormat.CODE_128,
+                    ZXing.BarcodeFormat.CODE_39,
+                    ZXing.BarcodeFormat.UPC_A,
+                    ZXing.BarcodeFormat.UPC_E
+                ];
+                hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS, formats);
+                
+                codeReader = new ZXing.BrowserMultiFormatReader(hints);
+                const videoElement = document.getElementById('video');
+                
+                await codeReader.decodeFromVideoDevice(null, videoElement, (result, err) => {
+                    if (result && !isScanning) {
+                        isScanning = true;
+                        handleScan(result.text);
+                    }
+                });
+                
+                document.getElementById('startBtn').classList.add('hidden');
+                document.getElementById('stopBtn').classList.remove('hidden');
+                showStatus('카메라가 시작되었습니다. 바코드를 스캔하세요.', 'success');
+            } catch (err) {
+                showStatus('카메라 접근 실패: ' + err.message, 'error');
+            }
+        }
+        
+        // 스캐너 중지
+        function stopScanner() {
+            if (codeReader) {
+                codeReader.reset();
+                codeReader = null;
+            }
+            isScanning = false;
+            document.getElementById('startBtn').classList.remove('hidden');
+            document.getElementById('stopBtn').classList.add('hidden');
+            showStatus('스캔이 중지되었습니다', 'success');
+        }
+        
+        // 스캔 처리
+        async function handleScan(barcode) {
+            showStatus('바코드 인식: ' + barcode, 'success');
+            
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        barcode: barcode,
+                        memo: ''
+                    })
+                });
+                
+                showStatus('✅ 등록 완료: ' + barcode, 'success');
+                
+                setTimeout(() => {
+                    isScanning = false;
+                }, 2000);
+                
+            } catch (error) {
+                showStatus('등록 실패: ' + error.message, 'error');
+                isScanning = false;
+            }
+        }
+        
+        // 수동 입력
+        async function manualSubmit() {
+            const barcode = document.getElementById('manualInput').value.trim();
+            if (!barcode) {
+                showStatus('바코드 번호를 입력하세요', 'error');
+                return;
+            }
+            
+            if (!API_URL) {
+                showStatus('설정 탭에서 먼저 API URL을 입력하세요', 'error');
+                return;
+            }
+            
+            await handleScan(barcode);
+            document.getElementById('manualInput').value = '';
+        }
+        
+        // 통계 로드
+        async function loadStats() {
+            if (!API_URL) {
+                document.getElementById('statsLoading').textContent = '설정 탭에서 먼저 API URL을 입력하세요';
+                return;
+            }
+            
+            try {
+                document.getElementById('statsLoading').classList.remove('hidden');
+                document.getElementById('statsContent').classList.add('hidden');
+                
+                const response = await fetch(API_URL);
+                const result = await response.json();
+                
+                if (result.result === 'success') {
+                    const data = result.data;
+                    
+                    // 전체 스캔 횟수
+                    document.getElementById('totalScans').textContent = data.length;
+                    
+                    // 박스별 통계
+                    const boxCount = {};
+                    data.forEach(record => {
+                        const barcode = record[1];
+                        boxCount[barcode] = (boxCount[barcode] || 0) + 1;
+                    });
+                    
+                    // 고유 박스 수
+                    document.getElementById('uniqueBoxes').textContent = Object.keys(boxCount).length;
+                    
+                    // 박스별 목록 (사용 횟수 많은 순)
+                    const sorted = Object.entries(boxCount).sort((a, b) => b[1] - a[1]);
+                    const boxStatsHtml = sorted.map(([barcode, count]) => `
+                        <div class="record-item">
+                            <span><strong>${barcode}</strong></span>
+                            <span style="color: #4285f4; font-weight: bold;">${count}회</span>
+                        </div>
+                    `).join('');
+                    
+                    document.getElementById('boxStats').innerHTML = boxStatsHtml || '<p style="text-align: center; color: #666;">데이터가 없습니다</p>';
+                    
+                    document.getElementById('statsLoading').classList.add('hidden');
+                    document.getElementById('statsContent').classList.remove('hidden');
+                } else {
+                    throw new Error(result.message);
+                }
+            } catch (error) {
+                document.getElementById('statsLoading').textContent = '통계 로드 실패: ' + error.message;
+            }
+        }
+        
+        // 상태 메시지 표시
+        function showStatus(message, type) {
+            const statusEl = document.getElementById('status');
+            statusEl.textContent = message;
+            statusEl.className = 'status ' + type;
+            statusEl.classList.remove('hidden');
+            
+            setTimeout(() => {
+                statusEl.classList.add('hidden');
+            }, 3000);
+        }
+        
+        // PWA 설치 프롬프트
+        let deferredPrompt;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+        });
+    </script>
+</body>
+</html>
